@@ -1,0 +1,151 @@
+Project Specification: Dynamic Oracle Reporting & Procedure Execution Web App
+🎯 Overview
+
+Build a dynamic web-based platform using php that connects to an Oracle Database.
+The app allows admins to configure the database connection once, and enables users to:
+
+View and filter reports (Oracle Views)
+
+Execute stored procedures dynamically
+
+Manage users, roles, and permissions
+
+Export reports
+
+Customize report branding (header/footer images)
+
+⚙️ System Configuration
+1. Database Connection Setup (Admin Only)
+
+The admin can configure and save the Oracle connection string once from the web interface.
+
+Example configuration fields:
+
+Host / IP
+
+Port
+
+Service Name / SID
+
+Username
+
+Password
+
+The system validates the connection and stores it securely (e.g., encrypted in the application database).
+
+Once saved, all features use this connection to access Oracle objects (Views, Procedures).
+
+🗂️ Core Modules
+A. Reports Module (Views)
+Features:
+
+Automatically fetch available Views from the Oracle schema:
+
+SELECT VIEW_NAME FROM USER_VIEWS;
+
+
+Admin assigns which Views are visible to each user/role.
+
+When a user selects a View:
+
+The app queries its structure (SELECT * FROM VIEW_NAME WHERE 1=0) to get column names.
+
+Displays data dynamically in a paginated, searchable table.
+
+Supports dynamic filters:
+
+Filter by date range (if date columns exist)
+
+Filter by any column (string, number, etc.)
+
+Optional advanced filter builder (column + condition + value)
+
+Supports export options:
+
+Export current dataset as PDF, Excel, or CSV
+
+Allows custom report headers/footers:
+
+Admin can upload a logo/header image and footer image or text from settings.
+
+These appear automatically on all exported reports.
+
+B. Stored Procedures Module
+Features:
+
+Automatically fetch available Procedures:
+
+SELECT OBJECT_NAME FROM USER_PROCEDURES WHERE OBJECT_TYPE='PROCEDURE';
+
+
+When selecting a procedure:
+
+Retrieve its input parameters:
+
+SELECT ARGUMENT_NAME, DATA_TYPE, IN_OUT
+FROM USER_ARGUMENTS WHERE OBJECT_NAME = :procedure_name AND IN_OUT='IN';
+
+
+Dynamically generate an input form for the user.
+
+On submission:
+
+Execute the procedure via OracleCommand using parameters.
+
+If the procedure returns a result set (via cursor or output), display it in a table.
+
+Log each execution for auditing.
+
+C. User, Role, and Permission Management
+Roles
+
+Admins can create roles (e.g., “Finance”, “Auditor”, “Manager”).
+
+Users
+
+Each user has:
+
+Username, Password (hashed)
+
+Assigned Role
+
+Status (Active/Inactive)
+
+Permissions
+
+Admin assigns which Views and Procedures each Role/User can access.
+
+Permissions are stored in the application database:
+
+permission_type → "VIEW" or "PROCEDURE"
+
+object_name → The name of the View/Procedure
+
+When a user logs in:
+
+The system loads allowed Views and Procedures dynamically from the permission table.
+
+D. Settings & Customization
+System Settings
+
+Configurable from an admin panel:
+
+Oracle connection (host, port, service name, user/pass)
+
+Default page size for reports
+
+Logo / header image
+
+Footer image or footer text
+
+Export settings (font, paper size, margins)
+
+Report Branding
+
+When exporting to PDF/Excel:
+
+Add logo on top of report.
+
+Add footer image/text.
+
+Include metadata (exported by, date/time).
